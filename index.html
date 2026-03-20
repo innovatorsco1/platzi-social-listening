@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Listening Report | Platzi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --platzi-green: #98CA3F;
+            --platzi-dark: #121F3D;
+            --platzi-light: #F0F7E6;
+            --positive: #22c55e;
+            --neutral: #64748b;
+            --negative: #ef4444;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--platzi-dark) 0%, #1a2f5a 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        
+        .header .logo {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .header h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 10px; }
+        .header .subtitle { font-size: 1.1rem; opacity: 0.9; }
+        .header .brand-badge {
+            display: inline-block;
+            background: var(--platzi-green);
+            color: var(--platzi-dark);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            margin-top: 15px;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card .number { font-size: 2.5rem; font-weight: 700; color: var(--platzi-green); }
+        .stat-card .label { color: #64748b; font-size: 0.9rem; margin-top: 5px; }
+        .stat-card.positive .number { color: var(--positive); }
+        .stat-card.neutral .number { color: var(--neutral); }
+        .stat-card.negative .number { color: var(--negative); }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--platzi-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sentiment-chart {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        
+        .bar-container {
+            display: flex;
+            height: 40px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        
+        .bar-positive { background: var(--positive); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
+        .bar-neutral { background: var(--neutral); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
+        .bar-negative { background: var(--negative); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
+        
+        .tweet-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--neutral);
+        }
+        
+        .tweet-card.positive { border-left-color: var(--positive); }
+        .tweet-card.negative { border-left-color: var(--negative); }
+        .tweet-card.highlight { background: linear-gradient(135deg, var(--platzi-light) 0%, #fff 100%); border: 2px solid var(--platzi-green); }
+        
+        .tweet-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+        .tweet-author { font-weight: 600; color: var(--platzi-dark); }
+        .tweet-handle { color: #64748b; font-size: 0.9rem; }
+        .tweet-date { color: #94a3b8; font-size: 0.85rem; }
+        
+        .sentiment-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .sentiment-badge.positive { background: #dcfce7; color: var(--positive); }
+        .sentiment-badge.neutral { background: #f1f5f9; color: var(--neutral); }
+        .sentiment-badge.negative { background: #fee2e2; color: var(--negative); }
+        
+        .tweet-content { margin-bottom: 15px; font-size: 1rem; line-height: 1.7; }
+        .tweet-link { display: inline-flex; align-items: center; gap: 6px; color: var(--platzi-green); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+        .tweet-link:hover { text-decoration: underline; }
+        
+        .response-suggestion {
+            background: var(--platzi-light);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .response-suggestion .label { font-size: 0.8rem; font-weight: 600; color: var(--platzi-dark); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .response-suggestion .text { font-size: 0.95rem; color: #334155; font-style: italic; }
+        
+        .insights-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        
+        .insight-item { display: flex; gap: 15px; padding: 15px 0; border-bottom: 1px solid #e2e8f0; }
+        .insight-item:last-child { border-bottom: none; }
+        .insight-icon { font-size: 1.5rem; }
+        .insight-content h4 { font-weight: 600; margin-bottom: 5px; }
+        .insight-content p { color: #64748b; font-size: 0.95rem; }
+        
+        .topics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .topic-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .topic-card h4 { color: var(--platzi-dark); margin-bottom: 8px; }
+        .topic-card .count { font-size: 2rem; font-weight: 700; color: var(--platzi-green); }
+        .topic-card p { color: #64748b; font-size: 0.85rem; }
+        
+        .footer {
+            background: var(--platzi-dark);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 40px;
+        }
+        
+        .footer p { opacity: 0.8; font-size: 0.9rem; }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">📚</div>
+        <h1>Social Listening Report</h1>
+        <p class="subtitle">Análisis de menciones en Twitter/X | @platzi</p>
+        <span class="brand-badge">Marzo 2026</span>
+    </header>
+    
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="number">42</div>
+                <div class="label">Menciones Analizadas</div>
+            </div>
+            <div class="stat-card positive">
+                <div class="number">74%</div>
+                <div class="label">Sentimiento Positivo</div>
+            </div>
+            <div class="stat-card neutral">
+                <div class="number">17%</div>
+                <div class="label">Sentimiento Neutral</div>
+            </div>
+            <div class="stat-card negative">
+                <div class="number">9%</div>
+                <div class="label">Sentimiento Negativo</div>
+            </div>
+        </div>
+        
+        <div class="sentiment-chart">
+            <h2 class="section-title">📊 Distribución de Sentimiento</h2>
+            <div class="bar-container">
+                <div class="bar-positive" style="width: 74%">74% Positivo</div>
+                <div class="bar-neutral" style="width: 17%">17%</div>
+                <div class="bar-negative" style="width: 9%">9%</div>
+            </div>
+        </div>
+        
+        <h2 class="section-title">🔥 Temas Trending</h2>
+        <div class="topics-grid">
+            <div class="topic-card">
+                <h4>🎉 Platzi Day</h4>
+                <div class="count">18</div>
+                <p>Cursos gratis del 20-22 marzo genera alto engagement</p>
+            </div>
+            <div class="topic-card">
+                <h4>🏆 #NuncaParesDeAprender</h4>
+                <div class="count">12</div>
+                <p>Usuarios compartiendo certificaciones y logros</p>
+            </div>
+            <div class="topic-card">
+                <h4>💻 Vibecoders League</h4>
+                <div class="count">5</div>
+                <p>Competencia de coding genera participación activa</p>
+            </div>
+            <div class="topic-card">
+                <h4>🇸🇻 El Salvador</h4>
+                <div class="count">4</div>
+                <p>Programa gubernamental de acceso gratuito</p>
+            </div>
+        </div>
+        
+        <div class="insights-section">
+            <h2 class="section-title">💡 Insights Clave</h2>
+            
+            <div class="insight-item">
+                <span class="insight-icon">🚀</span>
+                <div class="insight-content">
+                    <h4>Platzi Day: Éxito Viral</h4>
+                    <p>La campaña de cursos gratis genera amplificación masiva. Usuarios comparten activamente, especialmente desde El Salvador por alianza gubernamental.</p>
+                </div>
+            </div>
+            
+            <div class="insight-item">
+                <span class="insight-icon">🎓</span>
+                <div class="insight-content">
+                    <h4>Certificaciones como UGC</h4>
+                    <p>El hashtag #NuncaParesDeAprender funciona como motor de contenido generado por usuarios. Cada certificación es publicidad orgánica.</p>
+                </div>
+            </div>
+            
+            <div class="insight-item">
+                <span class="insight-icon">🎮</span>
+                <div class="insight-content">
+                    <h4>Vibecoders League Engagement</h4>
+                    <p>La gamificación de la competencia de coding genera participación activa y crea comunidad entre desarrolladores.</p>
+                </div>
+            </div>
+            
+            <div class="insight-item">
+                <span class="insight-icon">⚠️</span>
+                <div class="insight-content">
+                    <h4>Críticas a Monitorear</h4>
+                    <p>Algunos usuarios cuestionan la profundidad vs educación tradicional y expresan escepticismo sobre aprender "todo en 3 días". Oportunidad para comunicar mejor expectativas.</p>
+                </div>
+            </div>
+        </div>
+        
+        <h2 class="section-title">🐦 Análisis Detallado de Menciones</h2>
+        
+        <!-- Tweet Highlight: Platzi Day -->
+        <div class="tweet-card positive highlight">
+            <div class="tweet-header">
+                <div>
+                    <div class="tweet-author">Platzi</div>
+                    <div class="tweet-handle">@platzi</div>
+                </div>
+                <span class="sentiment-badge positive">Positivo</span>
+            </div>
+            <div class="tweet-content">
+                🎉 <strong>Platzi Day: el acceso total es hoy ✨</strong><br><br>
+                Todos los cursos están abiertos y gratis hasta el domingo 22 de marzo. Domina IA, marketing, inglés, Excel, programación y habilidades técnicas sin costo.
+            </div>
+            <div class="tweet-date">📅 19 de Marzo 2026</div>
+            <a href="https://x.com/platzi/status/2034776598260416712" target="_blank" class="tweet-link">🔗 Ver tweet original</a>
+            <div class="response-suggestion">
+                <div class="label">📈 Análisis:</div>
+                <div class="text">Tweet ancla de la campaña. Alto engagement con múltiples RT y QT. Considerar crear contenido derivado destacando cursos específicos de mayor demanda.</div>
+            </div>
+        </div>
+        
+        <!-- Tweet: El Salvador -->
+        <div class="tweet-card positive">
+            <div class="tweet-header">
+                <div>
+                    <div class="tweet-author">Elisa Rosales</div>
+                    <div class="tweet-handle">@Elisa_Rosalesv</div>
+                </div>
+                <span class="sentiment-badge positive">Positivo</span>
+            </div>
+            <div class="tweet-content">
+                ⚠️Atención salvadoreños en el exterior: Hoy, sin importar en dónde te encuentres, tienes acceso a Platzi completamente gratis.💻🌍
+            </div>
+            <div class="tweet-date">📅 19 de Marzo 2026 | El Salvador</div>
+            <a href="https://x.com/Elisa_Rosalesv/status/2034762856780943489" target="_blank" class="tweet-link">🔗 Ver tweet original</a>
+            <div class="response-suggestion">
+                <div class="label">💬 Respuesta Sugerida:</div>
+                <div class="text">"¡Gracias por compartir! 🇸🇻 Estamos orgullosos de esta alianza para democratizar la educación tech. ¿Qué curso vas a empezar este fin de semana?"</div>
+            </div>
+        </div>
+        
+        <!-- Tweet: Usuario Fiel -->
+        <div class="tweet-card positive">
+            <div class="tweet-header">
+                <div>
+                    <div class="tweet-author">Jonathan Q</div>
+                    <div class="tweet-handle">@Jonatha54313691</div>
+                </div>
+                <span class="sentiment-badge positive">Positivo</span>
+            </div>
+            <div class="tweet-content">
+                Vengo siguiendo a platzi desde hace más de 10 años desde que era mejorandola desde que era una plataforma minúscula hasta la potencia educativa que es ahora y ya tengo algunos conocimientos que ofrece pero voy a aprovechar esta oportunidad para expandir mis conocimientos, gracias 🫂
+            </div>
+            <div class="tweet-date">📅 20 de Marzo 2026</div>
+            <a href="https://x.com/Jonatha54313691/status/2034980749238313363" target="_blank" class="tweet-link">🔗 Ver tweet original</a>
+            <div class="response-suggestion">
+                <div class="label">💬 Respuesta Sugerida:</div>
+                <div class="text">"¡10 años juntos! 💚 Usuarios como tú son el corazón de esta comunidad. Gracias por crecer con nosotros desde Mejorando.la. ¿Cuál será tu próximo curso?"</div>
+            </div>
+        </div>
+        
+        <!-- Tweet: Leonidas Positivo -->
+        <div class="tweet-card positive">
+            <div class="tweet-header">
+                <div>
+                    <div class="tweet-author">leonidas</div>
+                    <div class="tweet-handle">@leonidaashdez</div>
+                </div>
+                <span class="sentiment-badge positive">Positivo</span>
+            </div>
+            <div class="tweet-content">
+                Una gran cosa esos cursos de platzi, los subestimé. Aguante bayin, buena iniciativa darnos gratis a los salvadoreños ese acceso.
+            </div>
+            <div class="tweet-date">📅 20 de Marzo 2026 | El Salvador</div>
+            <a href="https://x.com/leonidaashdez/status/2034787124805853321" target="_blank" class="tweet-link">🔗 Ver tweet original</a>
+            <div class="response-suggestion">
+                <div class="label">💬 Respuesta Sugerida:</div>
+                <div class="text">"¡Nos alegra que hayas dado el primer paso! 🎯 No subestimes tu potencial para aprender. ¿Qué curso te sorprendió más?"</div>
+            </div>
+        </div>
+        
+        <!-- Tweet: Blockchain -->
+        <div class="tweet-card positive">
+            <div class="tweet-header">
+                <div>
+                    <div class="tweet-author">ª</div>
+                    <div class="tweet-handle">@veintiunity</div>
+                </div>
+                <span class="sentiment-badge positive">Positivo</span>
+            </div>
+            <div class="tweet-content">
+                Gracias manito 🤝 @freddier @cvander ¡Aprobé el Curso de Introducción al Desarrollo Blockchain: Smart Contracts en @Platzi! #NuncaParesDeAprender
+            </div>
+            <div class="tweet-date">📅 20 de Marzo 2026</div>
+            <a href="https://x.com/veintiunity/status/2035014023134032354" target="_blank" class="tweet-link">🔗 Ver tweet original</a>
+            <div class="response-suggestion">
+                <div class="label">💬 Respuesta Sugerida:</div>
+                <div class="text">"¡Felicidades! 🎉 Smart contracts es solo el comienzo. ¿Ya viste el curso de DeFi para el siguiente nivel?"</div>
+            </div>
+        </div>
+        
+        <!-- Tweet: Vibecoders -->
+        <div class="tweet-card positive">
+            <div class="tweet-header">
+                <div>
+                    <div class="tweet-author">Andres Rafael</div>
+                    <div class="tweet-handle">@AndresIvan28479</div>
+                </div>
+                <span class="sentiment-badge positive">Positivo</span>
+            </div>
+            <div class="tweet-content">
+                Aguantee me pueden apoyar con un like a mi proyecto 🙏 [Participando en Vibecoders League]
+            </div>
+            <div class="tweet-date">📅 20 de Marzo 2026</div>
+            <a href="https://x.com/AndresIvan28479/status/2035035782176518265" target="_blank" class="tweet-link">🔗 Ver tweet original</a>
+            <div class="response-suggestion">
+                <div class="label">💬 Respuesta Sugerida:</div>
+                <div class="text">"¡Gracias por participar en la Vibecoders League! 🚀 Tu proyecto merece visibilidad. Sigue construyendo."</div>
+            </div>
+        </div>
+        
+        <!-- Tweet: Platzi Tinder -->
+        <div class="tweet-card positive">
+            <div class="tweet-header">
+                <div>
+                    <div class="tweet-author">Mich 🦇🔊</div>
+                    <div class="tweet-handle">@artmichel_eth</div>
+                </div>
+                <span class="sentiment-badge positive">Positivo</span>
+            </div>
+            <div class="tweet-content">
+                ¿Eres dev y te gusta el vibe coding? ¡Hagamos una Platzi Tinder! Busco colaboradores para crear juntos un Platzi Tinder de código abierto.
+            </div>
+            <div class="tweet-date">📅 19 de Marzo 2026</div>
+            <a href="https://x.com/artmichel_eth/status/2034772528673984855" target="_blank" class="tweet-link">🔗 Ver tweet original</a>
+            <div class="response-suggestion">
+                <div class="label">💬 Respuesta Sugerida:</div>
+                <div class="text">"¡Nos encanta esta iniciativa de la comunidad! 💚 Open source + networking de estudiantes = match perfecto. ¿Ya lo subiste al showcase?"</div>
+            </div>
+        </div>
+        
+        <!-- Tweet: Laravel Request -->
+        <div class="tweet-card neutral">
+            <div class="tweet-header">
+                <div>
+                    <div class="tweet-author">Dennis David Sejas Mamani</div>
+                    <div class="tweet-handle">@dennis_sejas</div>
+                </div>
+                <span class="sentiment-badge neutral">Neutral</span>
+            </div>
+            <div class="tweet-content">
+                @platzi No encuentro curso de Laravel actualizado, ¿tienen?
+            </div>
+            <div class="tweet-date">📅 20 de Marzo 2026</div>
+            <a href="https://x.com/dennis_sejas/status/2035028035523449197" target="_blank" class="tweet-link">🔗 Ver tweet original</a>
+            <div class="response-suggestion">
+                <div class="label">💬 Respuesta Sugerida:</div>
+                <div class="text">"¡Hola Dennis! 👋 Tenemos el Curso de Laravel actualizado en la ruta de Backend con PHP. 🔗 [link]. Si buscas algo específico, cuéntanos."</div>
+            </div>
+        </div>
+        
+        <!-- Tweet: Crítica Escepticismo -->
+        <div class="tweet-card negative">
+            <div class="tweet-header">
+                <div>
+                    <div class="tweet-author">@@@@@@$$&</div>
+                    <div class="tweet-handle">@____Kuko</div>
+                </div>
+                <span class="sentiment-badge negative">Negativo</span>
+            </div>
+            <div class="tweet-content">
+                Si sobre todo voy a dominar todo eso en 3 días. [Tono sarcástico sobre Platzi Day]
+            </div>
+            <div class="tweet-date">📅 20 de Marzo 2026</div>
+            <a href="https://x.com/____Kuko/status/2034842069227671987" target="_blank" class="tweet-link">🔗 Ver tweet original</a>
+            <div class="response-suggestion">
+                <div class="label">⚠️ Acción Recomendada:</div>
+                <div class="text">No responder directamente. Este feedback indica oportunidad de comunicar mejor: Platzi Day es para explorar y empezar rutas de aprendizaje, no "dominar todo". Considerar ajustar messaging en próximas campañas.</div>
+            </div>
+        </div>
+        
+        <!-- Tweet: Crítica Fuerte -->
+        <div class="tweet-card negative">
+            <div class="tweet-header">
+                <div>
+                    <div class="tweet-author">Jordan Garcia</div>
+                    <div class="tweet-handle">@MysticKarax</div>
+                </div>
+                <span class="sentiment-badge negative">Negativo</span>
+            </div>
+            <div class="tweet-content">
+                Mejor un curso de como operar en el mercado de valores. Ah no espera, que eso hace que pierda el sentido trabajar y ustedes pierden "capital humano" explotable, verdad? Tienen razón, jamás enseñarían a que seamos verdaderamente libres 😂
+            </div>
+            <div class="tweet-date">📅 20 de Marzo 2026</div>
+            <a href="https://x.com/MysticKarax/status/2034857172325032445" target="_blank" class="tweet-link">🔗 Ver tweet original</a>
+            <div class="response-suggestion">
+                <div class="label">⚠️ Acción Recomendada:</div>
+                <div class="text">No responder. Comentario de tono conspirativo. Sin embargo, si hay demanda de cursos de inversión/finanzas personales, podría ser un insight válido para el roadmap de contenido.</div>
+            </div>
+        </div>
+        
+        <!-- Tweet: Crítica Educación -->
+        <div class="tweet-card negative">
+            <div class="tweet-header">
+                <div>
+                    <div class="tweet-author">Shameel Thahir Silva 🔻</div>
+                    <div class="tweet-handle">@ShameelThahir</div>
+                </div>
+                <span class="sentiment-badge negative">Negativo</span>
+            </div>
+            <div class="tweet-content">
+                Si dependiera de estos mercaderes de los derechos humanos convertirían toda la capacidad instalada de la educación pública en un platzi startupero en donde los programas de estudio los defina Simón Borrero de Rappi 🙄
+            </div>
+            <div class="tweet-date">📅 20 de Marzo 2026</div>
+            <a href="https://x.com/ShameelThahir/status/2034795851185336367" target="_blank" class="tweet-link">🔗 Ver tweet original</a>
+            <div class="response-suggestion">
+                <div class="label">⚠️ Acción Recomendada:</div>
+                <div class="text">No responder directamente. Es un debate político sobre educación pública vs privada donde Platzi es mencionado como símbolo. Monitorear si el tema escala.</div>
+            </div>
+        </div>
+        
+        <!-- Tweet: Defensa de Usuario -->
+        <div class="tweet-card positive">
+            <div class="tweet-header">
+                <div>
+                    <div class="tweet-author">Leonardo P.</div>
+                    <div class="tweet-handle">@Leito_Politic</div>
+                </div>
+                <span class="sentiment-badge positive">Positivo</span>
+            </div>
+            <div class="tweet-content">
+                Platzi no tiene la culpa, es transversal a la educación profesional, una herramienta maravillosa al igual que los técnicos del SENA. Las dos deben mantenerse.
+            </div>
+            <div class="tweet-date">📅 20 de Marzo 2026</div>
+            <a href="https://x.com/Leito_Politic/status/2034852308073218473" target="_blank" class="tweet-link">🔗 Ver tweet original</a>
+            <div class="response-suggestion">
+                <div class="label">💬 Respuesta Sugerida:</div>
+                <div class="text">Considerar dar like/RT silencioso. Usuarios defendiendo la marca orgánicamente es gold. No intervenir para no parecer astroturfing.</div>
+            </div>
+        </div>
+        
+        <div class="insights-section" style="margin-top: 40px;">
+            <h2 class="section-title">📋 Recomendaciones Estratégicas</h2>
+            
+            <div class="insight-item">
+                <span class="insight-icon">1️⃣</span>
+                <div class="insight-content">
+                    <h4>Capitalizar Platzi Day</h4>
+                    <p>La campaña de acceso gratuito genera alto engagement positivo. Crear contenido de seguimiento: "Lo más buscado en Platzi Day", testimonios de nuevos usuarios, etc.</p>
+                </div>
+            </div>
+            
+            <div class="insight-item">
+                <span class="insight-icon">2️⃣</span>
+                <div class="insight-content">
+                    <h4>Amplificar UGC de Certificaciones</h4>
+                    <p>Los tweets de #NuncaParesDeAprender son publicidad orgánica. Considerar RT oficial de los más creativos y crear un "Wall of Fame" mensual.</p>
+                </div>
+            </div>
+            
+            <div class="insight-item">
+                <span class="insight-icon">3️⃣</span>
+                <div class="insight-content">
+                    <h4>Ajustar Expectativas en Campañas</h4>
+                    <p>El escepticismo sobre "aprender todo en 3 días" indica necesidad de comunicar mejor: Platzi Day es para explorar y comenzar rutas, no para "dominar".</p>
+                </div>
+            </div>
+            
+            <div class="insight-item">
+                <span class="insight-icon">4️⃣</span>
+                <div class="insight-content">
+                    <h4>Responder Preguntas de Contenido</h4>
+                    <p>Usuarios preguntan por cursos específicos (Laravel). Sistema de respuesta rápida con links directos mejora percepción de servicio.</p>
+                </div>
+            </div>
+            
+            <div class="insight-item">
+                <span class="insight-icon">5️⃣</span>
+                <div class="insight-content">
+                    <h4>Monitorear Debate Político</h4>
+                    <p>Platzi aparece en debates sobre educación pública vs privada. No intervenir directamente, pero tener talking points preparados si escala.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="footer">
+        <p>Reporte generado por <strong>Innovaitors SAS</strong> | Social Listening Intelligence</p>
+        <p style="margin-top: 10px; opacity: 0.6;">Marzo 2026 | Confidencial</p>
+    </footer>
+</body>
+</html>
